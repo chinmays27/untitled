@@ -1,0 +1,6 @@
+{
+  "name": "COLD STORAGE SYSTEM",
+  "description": "Smart mobile cold storage preservation tracker for food, produce, dairy, meat, and medicines with live countdown timers and expiry alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

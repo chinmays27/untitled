@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'mobileNumber', 'email',
+          'pushEnabled', 'smsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'mobileNumber', 'email',
+          'pushEnabled', 'smsEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.mobileNumber is string && data.mobileNumber.size() <= 24
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.pushEnabled is bool
+        && data.smsEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: StoredItem
+    function isValidStoredItem(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'catalogItemId', 'itemName', 'categoryId', 'categoryName',
+          'quantity', 'storageDate', 'storageTime', 'storageTimestampMs',
+          'durationTier', 'durationLabel', 'expectedEndTimestampMs',
+          'expectedEndDate', 'expectedEndTime', 'recommendedTemp', 'storageLocation',
+          'isMedicine', 'manufacturingDate', 'expiryDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'catalogItemId', 'itemName', 'categoryId', 'categoryName',
+          'quantity', 'storageDate', 'storageTime', 'storageTimestampMs',
+          'durationTier', 'durationLabel', 'expectedEndTimestampMs',
+          'expectedEndDate', 'expectedEndTime', 'recommendedTemp', 'storageLocation',
+          'isMedicine', 'manufacturingDate', 'expiryDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.catalogItemId is string && data.catalogItemId.size() >= 1 && data.catalogItemId.size() <= 80
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 120
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64
+        && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 80
+        && data.quantity is string && data.quantity.size() >= 1 && data.quantity.size() <= 60
+        && data.storageDate is string && data.storageDate.size() >= 10 && data.storageDate.size() <= 16
+        && data.storageTime is string && data.storageTime.size() >= 4 && data.storageTime.size() <= 12
+        && data.storageTimestampMs is number
+        && data.durationTier in ['low', 'medium', 'max', 'medicine_expiry']
+        && data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 80
+        && data.expectedEndTimestampMs is number
+        && data.expectedEndDate is string && data.expectedEndDate.size() >= 10 && data.expectedEndDate.size() <= 16
+        && data.expectedEndTime is string && data.expectedEndTime.size() >= 4 && data.expectedEndTime.size() <= 12
+        && data.recommendedTemp is string && data.recommendedTemp.size() >= 1 && data.recommendedTemp.size() <= 60
+        && data.storageLocation is string && data.storageLocation.size() >= 1 && data.storageLocation.size() <= 120
+        && data.isMedicine is bool
+        && data.manufacturingDate is string && data.manufacturingDate.size() <= 16
+        && data.expiryDate is string && data.expiryDate.size() <= 16
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: StorageHistoryItem
+    function isValidHistoryItem(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'catalogItemId', 'itemName', 'categoryId', 'categoryName',
+          'quantity', 'storageDate', 'expectedEndDate', 'removedReason', 'removedAtMs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'catalogItemId', 'itemName', 'categoryId', 'categoryName',
+          'quantity', 'storageDate', 'expectedEndDate', 'removedReason', 'removedAtMs', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.catalogItemId is string && data.catalogItemId.size() >= 1 && data.catalogItemId.size() <= 80
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 120
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64
+        && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 80
+        && data.quantity is string && data.quantity.size() >= 1 && data.quantity.size() <= 60
+        && data.storageDate is string && data.storageDate.size() >= 10 && data.storageDate.size() <= 16
+        && data.expectedEndDate is string && data.expectedEndDate.size() >= 10 && data.expectedEndDate.size() <= 16
+        && data.removedReason in ['consumed', 'expired', 'removed']
+        && data.removedAtMs is number
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: NotificationLog
+    function isValidNotificationLog(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'itemId', 'itemName', 'type', 'message',
+          'channel', 'read', 'createdAtMs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'itemId', 'itemName', 'type', 'message',
+          'channel', 'read', 'createdAtMs', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 128
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 120
+        && data.type in ['near_end', 'completed', 'medicine_near_expiry', 'medicine_expired']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 400
+        && data.channel in ['push', 'sms', 'in_app']
+        && data.read is bool
+        && data.createdAtMs is number
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'mobileNumber', 'pushEnabled', 'smsEnabled', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /storedItems/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId)
+          && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && isValidStoredItem(incoming())
+          && incoming().id == itemId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidStoredItem(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'itemName', 'quantity', 'storageDate', 'storageTime', 'storageTimestampMs',
+            'durationTier', 'durationLabel', 'expectedEndTimestampMs', 'expectedEndDate',
+            'expectedEndTime', 'manufacturingDate', 'expiryDate', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      match /history/{historyId} {
+        allow get: if isValidId(userId) && isValidId(historyId) && isOwner(userId)
+          && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(historyId)
+          && isOwner(userId)
+          && isValidHistoryItem(incoming())
+          && incoming().id == historyId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(historyId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isOwner(userId)
+          && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(notificationId)
+          && isOwner(userId)
+          && isValidNotificationLog(incoming())
+          && incoming().id == notificationId
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(notificationId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidNotificationLog(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isValidId(userId) && isValidId(notificationId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and notification preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "mobileNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "pushEnabled": {
+          "type": "boolean"
+        },
+        "smsEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "mobileNumber",
+        "email",
+        "pushEnabled",
+        "smsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoredItem": {
+      "title": "StoredItem",
+      "description": "Tracked food or medicine item inside cold storage with live countdown target.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "catalogItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "categoryName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "quantity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "storageDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16
+        },
+        "storageTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "storageTimestampMs": {
+          "type": "number"
+        },
+        "durationTier": {
+          "type": "string",
+          "enum": ["low", "medium", "max", "medicine_expiry"],
+          "maxLength": 32
+        },
+        "durationLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "expectedEndTimestampMs": {
+          "type": "number"
+        },
+        "expectedEndDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16
+        },
+        "expectedEndTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "recommendedTemp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "storageLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "isMedicine": {
+          "type": "boolean"
+        },
+        "manufacturingDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "expiryDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "catalogItemId",
+        "itemName",
+        "categoryId",
+        "categoryName",
+        "quantity",
+        "storageDate",
+        "storageTime",
+        "storageTimestampMs",
+        "durationTier",
+        "durationLabel",
+        "expectedEndTimestampMs",
+        "expectedEndDate",
+        "expectedEndTime",
+        "recommendedTemp",
+        "storageLocation",
+        "isMedicine",
+        "manufacturingDate",
+        "expiryDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StorageHistoryItem": {
+      "title": "StorageHistoryItem",
+      "description": "Completed or removed cold storage item record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "catalogItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "categoryName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "quantity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "storageDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16
+        },
+        "expectedEndDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16
+        },
+        "removedReason": {
+          "type": "string",
+          "enum": ["consumed", "expired", "removed"],
+          "maxLength": 24
+        },
+        "removedAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "catalogItemId",
+        "itemName",
+        "categoryId",
+        "categoryName",
+        "quantity",
+        "storageDate",
+        "expectedEndDate",
+        "removedReason",
+        "removedAtMs",
+        "createdAt"
+      ]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Alert log entry for approaching end, period completion, or medicine expiry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": ["near_end", "completed", "medicine_near_expiry", "medicine_expired"],
+          "maxLength": 32
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["push", "sms", "in_app"],
+          "maxLength": 16
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "itemId",
+        "itemName",
+        "type",
+        "message",
+        "channel",
+        "read",
+        "createdAtMs",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated user profile and notification preferences."
+    },
+    "/users/{userId}/storedItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/StoredItem"
+      },
+      "description": "User's active cold storage items and countdown targets."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/StorageHistoryItem"
+      },
+      "description": "User's removed or completed storage history."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/NotificationLog"
+      },
+      "description": "User's freshness and medicine expiry alert log."
+    }
+  }
+}
